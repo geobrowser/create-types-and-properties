@@ -1,5 +1,11 @@
-import { Graph, Ipfs, type Op, SystemIds, getWalletClient } from "@graphprotocol/grc-20";
-import dotenv from 'dotenv';
+import {
+  Graph,
+  Ipfs,
+  type Op,
+  SystemIds,
+  getWalletClient,
+} from "@graphprotocol/grc-20";
+import dotenv from "dotenv";
 
 // Load environment variables from .env file
 dotenv.config();
@@ -9,43 +15,44 @@ const addressPrivateKey = process.env.PRIVATE_KEY as `0x${string}`;
 const addressEnv = process.env.ADDRESS as `0x${string}`;
 
 if (!addressPrivateKey) {
-  throw new Error('PRIVATE_KEY environment variable is required');
+  throw new Error("PRIVATE_KEY environment variable is required");
 }
 
 if (!addressEnv) {
-  throw new Error('ADDRESS environment variable is required');
+  throw new Error("ADDRESS environment variable is required");
 }
 
-if (!addressEnv.startsWith('0x')) {
-  throw new Error('ADDRESS must start with 0x');
+if (!addressEnv.startsWith("0x")) {
+  throw new Error("ADDRESS must start with 0x");
 }
 
 // Type guard to ensure proper typing
 function isValidAddress(addr: string): addr is `0x${string}` {
-  return addr.startsWith('0x') && addr.length === 42;
+  return addr.startsWith("0x") && addr.length === 42;
 }
 
 if (!isValidAddress(addressEnv)) {
-  throw new Error('ADDRESS must be a valid Ethereum address (0x followed by 40 hex characters)');
+  throw new Error(
+    "ADDRESS must be a valid Ethereum address (0x followed by 40 hex characters)"
+  );
 }
 
 const address = addressEnv;
 
 const ops: Array<Op> = [];
 
-const { id: summaryIdPropertyId, ops: createSummaryPropertyOps } = Graph.createProperty({
-  name: "Summary",
-  dataType: "TEXT",
-});
+const { id: summaryIdPropertyId, ops: createSummaryPropertyOps } =
+  Graph.createProperty({
+    name: "Summary",
+    dataType: "TEXT",
+  });
 
 ops.push(...createSummaryPropertyOps);
 
-const { id: genreTypeId, ops: createGenreTypeOps } = Graph.createType(
-  {
-    name: "Genre",
-    properties: [SystemIds.NAME_PROPERTY],
-  }
-);
+const { id: genreTypeId, ops: createGenreTypeOps } = Graph.createType({
+  name: "Genre",
+  properties: [SystemIds.NAME_PROPERTY],
+});
 
 ops.push(...createGenreTypeOps);
 
@@ -70,8 +77,12 @@ const { id: movieTypeId, ops: createMovieTypeOps } = Graph.createType({
 
 ops.push(...createMovieTypeOps);
 
-console.log({movieTypeId, summaryIdPropertyId, genreTypeId,genreIdPropertyId});
-
+console.log({
+  movieTypeId,
+  summaryIdPropertyId,
+  genreTypeId,
+  genreIdPropertyId,
+});
 
 const smartAccountWalletClient = await getWalletClient({
   privateKey: addressPrivateKey,
@@ -79,32 +90,35 @@ const smartAccountWalletClient = await getWalletClient({
 
 const { id: spaceId } = await Graph.createSpace({
   editorAddress: address,
-  name: 'eth-global-hackathon-2025 v2',
-  network: 'TESTNET',
+  name: "eth-global-hackathon-2025 v2",
+  network: "TESTNET",
 });
 
-console.log('spaceId', spaceId);
+console.log("spaceId", spaceId);
 
 const { cid } = await Ipfs.publishEdit({
-  name: 'Create properties and types',
+  name: "Create properties and types",
   ops: ops,
-  author: address, 
-  network: 'TESTNET', // optional, defaults to MAINNET
-})
-
-const result = await fetch(`https://hypergraph-v2-testnet.up.railway.app/space/${spaceId}/edit/calldata`, {
-  method: 'POST',
-  body: JSON.stringify({ cid }),
+  author: address,
+  network: "TESTNET", // optional, defaults to MAINNET
 });
 
-console.log('edit result', result);
+const result = await fetch(
+  `https://api-testnet.geobrowser.io/space/${spaceId}/edit/calldata`,
+  {
+    method: "POST",
+    body: JSON.stringify({ cid }),
+  }
+);
+
+console.log("edit result", result);
 
 const editResultJson = await result.json();
-console.log('editResultJson', editResultJson);
+console.log("editResultJson", editResultJson);
 const { to, data } = editResultJson;
 
-console.log('to', to);
-console.log('data', data);
+console.log("to", to);
+console.log("data", data);
 
 const txResult = await smartAccountWalletClient.sendTransaction({
   // @ts-expect-error - TODO: fix the types error
@@ -114,4 +128,4 @@ const txResult = await smartAccountWalletClient.sendTransaction({
   data: data,
 });
 
-console.log('txResult', txResult);
+console.log("txResult", txResult);
