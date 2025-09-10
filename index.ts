@@ -1,10 +1,4 @@
-import {
-  Graph,
-  Ipfs,
-  type Op,
-  SystemIds,
-  getWalletClient,
-} from "@graphprotocol/grc-20";
+import { Graph, Ipfs, type Op, getWalletClient } from "@graphprotocol/grc-20";
 import dotenv from "dotenv";
 
 // Load environment variables from .env file
@@ -41,60 +35,36 @@ const address = addressEnv;
 
 const ops: Array<Op> = [];
 
-const { id: summaryIdPropertyId, ops: createSummaryPropertyOps } =
-  Graph.createProperty({
-    name: "Summary",
-    dataType: "TEXT",
-  });
-
-ops.push(...createSummaryPropertyOps);
-
-const { id: genreTypeId, ops: createGenreTypeOps } = Graph.createType({
-  name: "Genre",
-  properties: [SystemIds.NAME_PROPERTY],
-});
-
-ops.push(...createGenreTypeOps);
-
-const { id: genreIdPropertyId, ops: createGenrePropertyOps } =
-  Graph.createProperty({
-    name: "Genre",
-    dataType: "RELATION",
-    relationValueTypes: [genreTypeId],
-  });
-
-ops.push(...createGenrePropertyOps);
-
-const { id: movieTypeId, ops: createMovieTypeOps } = Graph.createType({
-  name: "Movie",
-  properties: [
-    SystemIds.NAME_PROPERTY,
-    SystemIds.DESCRIPTION_PROPERTY,
-    summaryIdPropertyId,
-    genreIdPropertyId,
+const { id: testEntityId, ops: createTestEntityOps } = Graph.createEntity({
+  name: "Test Entity",
+  values: [
+    {
+      property: "41aa3d98-47b6-4a97-b7ec-427e575b910e",
+      // value: Graph.serializeDate(new Date()),
+      value: "2025-09-07T16:21:34.626Z",
+    },
   ],
 });
 
-ops.push(...createMovieTypeOps);
+ops.push(...createTestEntityOps);
 
 console.log({
-  movieTypeId,
-  summaryIdPropertyId,
-  genreTypeId,
-  genreIdPropertyId,
+  testEntityId,
 });
 
 const smartAccountWalletClient = await getWalletClient({
   privateKey: addressPrivateKey,
 });
 
-const { id: spaceId } = await Graph.createSpace({
-  editorAddress: address,
-  name: "eth-global-hackathon-2025 v2",
-  network: "TESTNET",
-});
+// const { id: spaceId } = await Graph.createSpace({
+//   editorAddress: address,
+//   name: "test space",
+//   network: "TESTNET",
+// });
 
-console.log("spaceId", spaceId);
+// console.log("spaceId", spaceId);
+
+const spaceId = "ed5d64b4-dbcb-46d3-925b-2ac03b60d03a";
 
 const { cid } = await Ipfs.publishEdit({
   name: "Create properties and types",
